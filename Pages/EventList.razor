@@ -1,0 +1,59 @@
+@page "/events"
+@inject EventService EventService
+
+<PageTitle>Events - EventEase</PageTitle>
+
+<div class="container mt-5">
+    <h1 class="mb-4">Upcoming Events</h1>
+
+    @if (loading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else if (events == null || events.Count == 0)
+    {
+        <div class="alert alert-info">
+            <h4 class="alert-heading">No Events Found</h4>
+            <p>There are currently no events available. Please check back later!</p>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var item in events)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <EventCard Event="@item" />
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .container {
+        max-width: 1200px;
+    }
+
+    h1 {
+        color: #333;
+        font-weight: 700;
+        margin-bottom: 2rem;
+    }
+</style>
+
+@code {
+    private List<Event> events = new();
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        loading = true;
+        events = await EventService.GetAllEventsAsync();
+        loading = false;
+    }
+}

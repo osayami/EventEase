@@ -1,0 +1,256 @@
+@page "/event/register/{id:int}"
+@inject EventService EventService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Register for Event - EventEase</PageTitle>
+
+@if (loading)
+{
+    <div class="container mt-5">
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    </div>
+}
+else if (currentEvent == null)
+{
+    <div class="container mt-5">
+        <div class="alert alert-danger">
+            <h4 class="alert-heading">Event Not Found</h4>
+            <p>The event you're trying to register for doesn't exist.</p>
+            <a href="/events" class="btn btn-primary">Back to Events</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="registration-container">
+                    <h1>Register for Event</h1>
+
+                    <div class="event-summary">
+                        <div class="event-summary-item">
+                            <strong>Event:</strong>
+                            <p>@currentEvent.Title</p>
+                        </div>
+                        <div class="event-summary-item">
+                            <strong>Date:</strong>
+                            <p>@currentEvent.EventDate.ToString("MMMM dd, yyyy 'at' h:mm tt")</p>
+                        </div>
+                        <div class="event-summary-item">
+                            <strong>Location:</strong>
+                            <p>@currentEvent.Location</p>
+                        </div>
+                        <div class="event-summary-item">
+                            <strong>Ticket Price:</strong>
+                            <p class="price">$@currentEvent.TicketPrice.ToString("F2")</p>
+                        </div>
+                    </div>
+
+                    @if (registrationSuccess)
+                    {
+                        <div class="alert alert-success">
+                            <h4 class="alert-heading">Registration Successful!</h4>
+                            <p>You have successfully registered for <strong>@currentEvent.Title</strong>.</p>
+                            <p>A confirmation email will be sent to you shortly.</p>
+                            <a href="/events" class="btn btn-primary">Back to Events</a>
+                        </div>
+                    }
+                    else if (registrationFailed)
+                    {
+                        <div class="alert alert-danger">
+                            <h4 class="alert-heading">Registration Failed</h4>
+                            <p>Unfortunately, there are no seats available for this event. Please try another event.</p>
+                            <a href="/events" class="btn btn-primary">Back to Events</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <EditForm Model="registrationModel" OnValidSubmit="HandleRegistration">
+                            <DataAnnotationsValidator />
+
+                            <div class="form-group mb-3">
+                                <label for="fullName" class="form-label">Full Name <span class="text-danger">*</span></label>
+                                <InputText id="fullName" class="form-control" @bind-Value="registrationModel.FullName" placeholder="John Doe" />
+                                <ValidationMessage For="() => registrationModel.FullName" class="text-danger" />
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                                <InputText id="email" class="form-control" @bind-Value="registrationModel.Email" type="email" placeholder="john@example.com" />
+                                <ValidationMessage For="() => registrationModel.Email" class="text-danger" />
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label for="phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                                <InputText id="phone" class="form-control" @bind-Value="registrationModel.PhoneNumber" placeholder="+1 (555) 000-0000" />
+                                <ValidationMessage For="() => registrationModel.PhoneNumber" class="text-danger" />
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label for="company" class="form-label">Company/Organization</label>
+                                <InputText id="company" class="form-control" @bind-Value="registrationModel.Company" placeholder="Optional" />
+                            </div>
+
+                            <div class="form-check mb-4">
+                                <InputCheckbox id="terms" class="form-check-input" @bind-Value="registrationModel.AgreeToTerms" />
+                                <label class="form-check-label" for="terms">
+                                    I agree to the <a href="#" target="_blank">terms and conditions</a> <span class="text-danger">*</span>
+                                </label>
+                                <ValidationMessage For="() => registrationModel.AgreeToTerms" class="text-danger" />
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 btn-lg" disabled="@isSubmitting">
+                                @if (isSubmitting)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                    <span>Processing...</span>
+                                }
+                                else
+                                {
+                                    <span>Complete Registration</span>
+                                }
+                            </button>
+
+                            <a href="/event/details/@currentEvent.Id" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+                        </EditForm>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .registration-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+    }
+
+    .registration-container h1 {
+        margin-bottom: 2rem;
+        color: #333;
+        font-weight: 700;
+    }
+
+    .event-summary {
+        background-color: #f8f9fa;
+        border-radius: 6px;
+        padding: 20px;
+        margin-bottom: 2rem;
+        border-left: 4px solid #007bff;
+    }
+
+    .event-summary-item {
+        margin-bottom: 1rem;
+    }
+
+    .event-summary-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .event-summary-item strong {
+        display: block;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .event-summary-item p {
+        margin: 0;
+        color: #555;
+    }
+
+    .event-summary-item .price {
+        font-size: 1.25rem;
+        color: #28a745;
+        font-weight: 600;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        border-color: #ddd;
+    }
+
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .text-danger {
+        color: #dc3545;
+    }
+
+    .btn-primary:disabled {
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+
+    .btn-lg {
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+    }
+</style>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event currentEvent;
+    private RegistrationModel registrationModel = new();
+    private bool loading = true;
+    private bool isSubmitting = false;
+    private bool registrationSuccess = false;
+    private bool registrationFailed = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        loading = true;
+        currentEvent = await EventService.GetEventByIdAsync(Id);
+        loading = false;
+    }
+
+    private async Task HandleRegistration()
+    {
+        isSubmitting = true;
+        await Task.Delay(500);
+
+        bool success = await EventService.RegisterForEventAsync(Id, registrationModel.FullName);
+
+        if (success)
+            registrationSuccess = true;
+        else
+            registrationFailed = true;
+
+        isSubmitting = false;
+    }
+
+    public class RegistrationModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Full name is required")]
+        public string FullName { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Email is required")]
+        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Please enter a valid email address")]
+        public string Email { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Phone number is required")]
+        public string PhoneNumber { get; set; }
+
+        public string Company { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Range(typeof(bool), "true", "true", ErrorMessage = "You must agree to the terms and conditions")]
+        public bool AgreeToTerms { get; set; }
+    }
+}

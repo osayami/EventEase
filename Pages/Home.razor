@@ -1,0 +1,99 @@
+﻿@page "/"
+
+<PageTitle>Home - EventEase</PageTitle>
+
+<div class="hero-section">
+    <div class="hero-content">
+        <h1>EventEase</h1>
+        <p class="lead">Discover, Register, and Enjoy Amazing Social Events</p>
+        <a href="/events" class="btn btn-primary btn-lg">Browse Events</a>
+    </div>
+</div>
+
+<div class="features-section">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-4 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <h3>Discover Events</h3>
+                    <p>Browse through a wide variety of social events happening near you.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-info-circle"></i>
+                    </div>
+                    <h3>Event Details</h3>
+                    <p>Get comprehensive information about events including date, location, and organizer details.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-hand-thumbs-up"></i>
+                    </div>
+                    <h3>Easy Registration</h3>
+                    <p>Register for your favorite events with just a few clicks and get instant confirmation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 100px 20px;
+        text-align: center;
+    }
+
+    .hero-content h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .hero-content .lead {
+        font-size: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .features-section {
+        padding: 60px 0;
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: 8px;
+        padding: 30px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .feature-icon {
+        font-size: 2.5rem;
+        color: #667eea;
+        margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+        color: #666;
+        font-size: 0.95rem;
+    }
+</style>

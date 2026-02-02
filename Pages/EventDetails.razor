@@ -1,0 +1,236 @@
+@page "/event/details/{id:int}"
+@inject EventService EventService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Event Details - EventEase</PageTitle>
+
+@if (loading)
+{
+    <div class="container mt-5">
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    </div>
+}
+else if (currentEvent == null)
+{
+    <div class="container mt-5">
+        <div class="alert alert-danger">
+            <h4 class="alert-heading">Event Not Found</h4>
+            <p>The event you're looking for doesn't exist.</p>
+            <a href="/events" class="btn btn-primary">Back to Events</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container mt-5">
+        <a href="/events" class="btn btn-outline-secondary mb-4">← Back to Events</a>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="event-detail-card">
+                    <div class="event-detail-image">
+                        <img src="@currentEvent.ImageUrl" alt="@currentEvent.Title" />
+                    </div>
+
+                    <div class="event-detail-content">
+                        <h1>@currentEvent.Title</h1>
+                        <p class="event-category badge bg-info mb-3">@currentEvent.Category</p>
+
+                        <div class="event-details-section">
+                            <h3>Event Details</h3>
+                            <div class="detail-item">
+                                <strong>Date & Time:</strong>
+                                <p>@currentEvent.EventDate.ToString("dddd, MMMM dd, yyyy 'at' h:mm tt")</p>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Location:</strong>
+                                <p>@currentEvent.Location</p>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Organizer:</strong>
+                                <p>@currentEvent.Organizer</p>
+                            </div>
+                        </div>
+
+                        <div class="event-details-section">
+                            <h3>About This Event</h3>
+                            <p>@currentEvent.Description</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="registration-card">
+                    <h3>Event Registration</h3>
+
+                    <div class="pricing-section">
+                        <div class="price-display">
+                            <p class="price-label">Ticket Price</p>
+                            <p class="price-amount">$@currentEvent.TicketPrice.ToString("F2")</p>
+                        </div>
+                    </div>
+
+                    <div class="availability-section">
+                        @{
+                            int seatsRemaining = currentEvent.AvailableSeats - currentEvent.RegisteredAttendees;
+                            bool isSoldOut = seatsRemaining <= 0;
+                        }
+                        <p><strong>Total Seats:</strong> @currentEvent.AvailableSeats</p>
+                        <p><strong>Registered:</strong> @currentEvent.RegisteredAttendees</p>
+                        <p><strong>Seats Remaining:</strong> 
+                            @if (isSoldOut)
+                            {
+                                <span class="badge bg-danger">Sold Out</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">@seatsRemaining available</span>
+                            }
+                        </p>
+                    </div>
+
+                    @if (isSoldOut)
+                    {
+                        <button class="btn btn-secondary w-100" disabled>Event Sold Out</button>
+                    }
+                    else
+                    {
+                        <a href="/event/register/@currentEvent.Id" class="btn btn-primary w-100">Register Now</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .event-detail-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .event-detail-image {
+        width: 100%;
+        max-height: 400px;
+        overflow: hidden;
+    }
+
+    .event-detail-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .event-detail-content {
+        padding: 30px;
+    }
+
+    .event-detail-content h1 {
+        margin-bottom: 15px;
+        color: #333;
+        font-weight: 700;
+    }
+
+    .event-category {
+        font-size: 0.9rem;
+    }
+
+    .event-details-section {
+        margin-bottom: 2rem;
+    }
+
+    .event-details-section h3 {
+        margin-bottom: 1rem;
+        color: #333;
+        font-size: 1.25rem;
+    }
+
+    .detail-item {
+        margin-bottom: 1.5rem;
+    }
+
+    .detail-item strong {
+        display: block;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .detail-item p {
+        color: #666;
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .registration-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        padding: 25px;
+        position: sticky;
+        top: 20px;
+    }
+
+    .registration-card h3 {
+        margin-bottom: 1.5rem;
+        color: #333;
+        font-weight: 600;
+    }
+
+    .pricing-section {
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    .price-label {
+        margin: 0;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .price-amount {
+        margin: 0;
+        font-size: 2rem;
+        color: #28a745;
+        font-weight: 700;
+    }
+
+    .availability-section {
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    .availability-section p {
+        margin-bottom: 0.5rem;
+        color: #555;
+        font-size: 0.95rem;
+    }
+
+    .availability-section strong {
+        color: #333;
+    }
+</style>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event currentEvent;
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        loading = true;
+        currentEvent = await EventService.GetEventByIdAsync(Id);
+        loading = false;
+    }
+}
